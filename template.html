@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le projet BD de Seb</title>
+<meta name="description" content="La collection Tintin, Astérix et Lucky Luke de Seb : tape un titre pour savoir s'il l'a déjà.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 8h52a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H26L12 58l3-14H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z' fill='%23ffd23f' stroke='%23000' stroke-width='4'/%3E%3Ctext x='32' y='34' font-size='22' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle'%3EBD%3C/text%3E%3C/svg%3E">
+<style>
+/*
+  VOICE   : joyeux, net, comme une planche en ligne claire — on cherche vite, on lit sans effort.
+  IDEA    : une bulle de BD dans laquelle on tape ; la réponse sort en bulle elle aussi.
+  PICTURE : le rayonnage d'albums, couvertures cernées de noir ; ce qui manque ressort en couleur, ce que j'ai est grisé.
+  COLOUR  : blanc papier, encre noire, un aplat par série (Tintin bleu, Astérix rouge, Lucky Luke jaune).
+  TYPE    : Luckiest Guy pour les titres, Figtree pour tout le reste.
+  LAYOUT  : téléphone d'abord ; la bulle de recherche reste collée en haut de l'écran.
+*/
+:root{
+  --paper:#ffffff; --ink:#000000; --mute:#5c5c5c; --line:#000;
+  --tintin:#1f63c6; --asterix:#e3261b; --lucky:#ffc61a; --lucky-ink:#3a2a00;
+  --want:#ffd23f; --swap:#f07800; --check:#6a3fc4; --miss:#9a9a9a;
+  --grey-bg:#f1f1f1;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Figtree",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Luckiest Guy","Arial Black",sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tintin);outline-offset:2px}
+
+/* ---------- En-tête ---------- */
+.top{padding:22px max(4vw,14px) 6px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(34px,7vw,52px);margin:0}
+.top h1 .bd{display:inline-block;background:var(--lucky);border:3px solid var(--ink);padding:.06em .22em 0;border-radius:10px;transform:rotate(-3deg);margin:0 .08em}
+.top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.stripes{display:flex;height:8px;margin-top:14px;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.stripes i{flex:1}.stripes i:nth-child(1){background:var(--tintin)}.stripes i:nth-child(2){background:var(--asterix)}.stripes i:nth-child(3){background:var(--lucky)}
+
+/* ---------- Bulle de recherche (collante) ---------- */
+.searchbar{position:sticky;top:0;z-index:20;background:linear-gradient(var(--paper) 82%,rgba(255,255,255,0));padding:12px max(4vw,14px) 22px}
+.searchbar .in{max-width:1240px;margin:0 auto}
+.bubble{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:30px;padding:6px 8px 6px 18px;box-shadow:4px 4px 0 var(--ink)}
+.bubble::after,.bubble::before{content:"";position:absolute;left:46px;bottom:-19px;border-style:solid;border-width:19px 0 0 22px;border-color:var(--ink) transparent transparent transparent}
+.bubble::after{left:49px;bottom:-13px;border-width:14px 0 0 16px;border-color:#fff transparent transparent transparent}
+.bubble svg{flex:none}
+.bubble input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:19px;padding:10px 0;min-height:44px}
+.bubble input::placeholder{color:#8a8a8a}
+.bubble input::-webkit-search-cancel-button,.bubble input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+body.searching .progress,body.searching .legend{display:none}
+.clear{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;cursor:pointer;font-size:22px;line-height:1;display:none}
+.clear.on{display:block}
+
+/* ---------- Réponse ---------- */
+.verdict{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.verdict .say{display:none;margin:4px 0 6px;padding:12px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);font-size:18px}
+.verdict .say.on{display:block}
+.say b.big{font-size:24px;display:block;margin-bottom:2px}
+.say.yes{background:var(--grey-bg)}.say.no{background:#fff1b0}.say.mix{background:#eef3ff}.say.none{background:var(--grey-bg)}
+
+/* ---------- Filtres ---------- */
+.filters{max-width:1240px;margin:0 auto;padding:6px max(4vw,14px) 0;display:grid;gap:8px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer;font-size:15px;font-weight:700;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[data-col=Tintin][aria-pressed=true]{background:var(--tintin);border-color:var(--ink)}
+.chip[data-col="Astérix"][aria-pressed=true]{background:var(--asterix)}
+.chip[data-col="Lucky Luke"][aria-pressed=true]{background:var(--lucky);color:var(--lucky-ink)}
+
+/* ---------- Progression ---------- */
+.progress{max-width:1240px;margin:12px auto 0;padding:0 max(4vw,14px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meter{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff}
+.meter .lab{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:15px;flex-wrap:wrap}
+@media(max-width:600px){.meter{padding:6px 8px}.meter .lab{font-size:13px}.meter small{display:none}.meter .lab .long{display:none}}
+.meter .lab span:last-child{white-space:nowrap}
+.meter .bar{height:12px;border:2px solid var(--ink);border-radius:6px;margin-top:6px;overflow:hidden;background:var(--grey-bg)}
+.meter .bar i{display:block;height:100%}
+.meter small{color:var(--mute);font-size:13px}
+
+/* ---------- Légende ---------- */
+.legend{max-width:1240px;margin:10px auto 0;padding:0 max(4vw,14px);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- Rayonnages ---------- */
+main{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 40px}
+.shelf{margin-top:30px}
+.shelf>h2{font-size:clamp(26px,5vw,36px);margin:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.shelf>h2 .tag{font-family:"Figtree",sans-serif;font-size:15px;font-weight:700;letter-spacing:0;color:var(--mute)}
+.shelf.c-Tintin>h2{color:var(--tintin)}
+.shelf.c-Asterix>h2{color:var(--asterix)}
+.shelf.c-Lucky>h2{color:var(--ink)}
+.shelf.c-Lucky>h2 .nm{background:linear-gradient(transparent 58%,var(--lucky) 58%);padding:0 .1em}
+.group{margin-top:16px}
+.group>h3{font-family:"Figtree",sans-serif;font-weight:700;font-size:17px;letter-spacing:0;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.group>h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 16px}}
+
+/* ---------- Carte album ---------- */
+.card{position:relative;display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:5px;overflow:hidden;background:var(--grey-bg)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.cover img.ld{opacity:1}
+.cover.hasimg .tile{display:none}
+.tile{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:22px 8px 8px;color:#fff}
+.tile .n{font-family:"Luckiest Guy",sans-serif;font-size:40px;line-height:1}
+.tile .tt{font-weight:700;font-size:13px;line-height:1.2;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tile .ser{font-family:"Luckiest Guy",sans-serif;font-size:13px;opacity:.9}
+.t-Tintin .tile{background:var(--tintin)}
+.t-Asterix .tile{background:var(--asterix)}
+.t-Lucky .tile{background:var(--lucky);color:var(--lucky-ink)}
+.card .meta{padding:6px 1px 0;font-size:14px;line-height:1.25}
+.card .meta .num{font-weight:700}
+.card .meta .ttl{font-weight:700}
+.card .meta .sub{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.stars{color:#b8860b;letter-spacing:1px;font-size:12px;white-space:nowrap}
+.badge{position:absolute;top:-8px;right:-6px;z-index:2;border:2px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:12.5px;font-weight:700;background:#fff;white-space:nowrap;box-shadow:2px 2px 0 var(--ink)}
+.b-ok{background:#fff;color:var(--mute);border-color:var(--miss);box-shadow:none}
+.b-swap{background:var(--swap);color:#fff}
+.b-check{background:var(--check);color:#fff}
+.b-miss{background:var(--want);color:var(--ink)}
+.why{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--swap)}
+.why.chk{color:var(--check)}
+/* Déjà possédé : grisé (l'outil sert à repérer les manques) */
+.card.ok .cover{border-color:var(--miss)}
+.card.ok .cover img,.card.ok .tile{filter:grayscale(1);opacity:.35}
+.card.ok .cover img.ld{opacity:.35}
+.card.ok .meta{color:var(--mute)}
+.card.miss .cover{box-shadow:3px 3px 0 var(--ink)}
+.card.check .cover{border-style:dashed;border-color:var(--check)}
+.card.swap .cover{box-shadow:0 0 0 3px var(--swap)}
+
+.empty{padding:30px 0;color:var(--mute)}
+footer{max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 40px;color:var(--mute);font-size:14px;border-top:2px solid var(--ink)}
+footer p{margin:4px 0}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){.cover img{transition:none}}
+@media(max-width:420px){.top h1{font-size:32px}.bubble input{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Le projet <span class="bd">BD</span> de Seb</h1>
+  <p>Je complète mes collections Tintin, Astérix et Lucky Luke, en albums simples uniquement. Tape quelques lettres d'un titre : en couleur, il me manque ; grisé, je l'ai déjà.</p>
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+
+<div class="searchbar" role="search">
+  <div class="in">
+    <label class="bubble" for="q">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#000" stroke-width="2.6"/><path d="M15.5 15.5L22 22" stroke="#000" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span class="hide">Rechercher un album</span>
+      <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Ex. : licorne, dalton, 12, cléopâtre…">
+      <button type="button" class="clear" id="clear" aria-label="Effacer la recherche">×</button>
+    </label>
+  </div>
+</div>
+
+<div class="verdict" aria-live="polite"><div class="say" id="say"></div></div>
+
+<nav class="filters" aria-label="Filtres">
+  <div class="row" id="fCol"></div>
+  <div class="row" id="fStat"></div>
+</nav>
+
+<section class="progress" id="progress" aria-label="Où j'en suis"></section>
+<div class="legend" aria-hidden="true">
+  <span><span class="badge b-miss" style="position:static;box-shadow:none">Il me manque</span> en couleur</span>
+  <span><span class="badge b-swap" style="position:static;box-shadow:none">À remplacer</span> je l'ai, mais j'en cherche un meilleur</span>
+  <span><span class="badge b-check" style="position:static;box-shadow:none">À vérifier</span> demande-moi avant</span>
+  <span><span class="badge b-ok" style="position:static">Je l'ai</span> grisé</span>
+  <span><span class="stars">★★★</span> indispensable · <span class="stars">★★</span> bonus · <span class="stars">★</span> facultatif</span>
+</div>
+
+<main id="list"></main>
+
+<footer>
+  <p>Seuls les albums simples comptent : un album double (deux histoires dans un même volume) n'est pas considéré comme possédé.</p>
+  <p>Couvertures chargées depuis des bases en ligne quand elles existent ; sinon une vignette de couleur les remplace.</p>
+  <p>Liste mise à jour le <span id="maj"></span>.</p>
+</footer>
+
+<script>
+{
+const ALBUMS = __DATA__;
+const MAJ = "__DATE__";
+
+const COLS = ["Tintin","Astérix","Lucky Luke"];
+const CLS = {"Tintin":"Tintin","Astérix":"Asterix","Lucky Luke":"Lucky"};
+const GROUP_ORDER = __GROUPS__;
+const STAT = {
+  ok:{label:"Je l'ai",cls:"b-ok",card:"ok"},
+  swap:{label:"À remplacer",cls:"b-swap",card:"swap"},
+  check:{label:"À vérifier",cls:"b-check",card:"check"},
+  miss:{label:"Il me manque",cls:"b-miss",card:"miss"}
+};
+const STAT_FILTERS = [["all","Tout"],["miss","Il me manque"],["swap","À remplacer"],["check","À vérifier"],["ok","Je l'ai"],["p3","★★★ seulement"]];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+  .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[’'`´\-–—_.,:;!?«»"()/&]/g," ").replace(/\s+/g," ").trim();
+
+for (const a of ALBUMS){
+  a._h = " " + norm([a.t, ...(a.a||[]), a.c, a.g, a.au, a.na, a.n!=null ? ("n"+a.n+" "+a.n+" tome "+a.n) : "", a.y].join(" ")) + " ";
+}
+
+let state = {q:"", col:"all", stat:"all"};
+try{ const s = JSON.parse(sessionStorage.getItem("bdseb")||"null"); if(s) state = Object.assign(state, s, {q:""}); }catch(e){}
+
+const $ = id => document.getElementById(id);
+const fCol = $("fCol"), fStat = $("fStat"), list = $("list"), say = $("say"), q = $("q"), clearBtn = $("clear");
+
+function chips(){
+  fCol.innerHTML = [["all","Toutes les séries"],...COLS.map(c=>[c,c])].map(([v,l]) =>
+    `<button type="button" class="chip" data-col="${esc(v)}" aria-pressed="${state.col===v}">${esc(l)}</button>`).join("");
+  fStat.innerHTML = STAT_FILTERS.map(([v,l]) =>
+    `<button type="button" class="chip" data-stat="${v}" aria-pressed="${state.stat===v}">${esc(l)}</button>`).join("");
+}
+
+function matchQuery(a, toks){
+  if(!toks.length) return true;
+  // chaque mot tapé doit être le début d'un mot du titre (ou d'un alias, de la série, de l'auteur)
+  return toks.every(t => /^\d+$/.test(t) ? (a.n===+t || a._h.includes(" "+t+" ")) : a._h.includes(" "+t));
+}
+function matchFilters(a){
+  if(state.col!=="all" && a.c!==state.col) return false;
+  if(state.stat==="p3") return a.p===3;
+  if(state.stat!=="all" && a.s!==state.stat) return false;
+  return true;
+}
+
+function stars(p){ return `<span class="stars" title="Priorité ${p} sur 3">${"★".repeat(p)}</span>`; }
+
+function card(a, showSeries){
+  const st = STAT[a.s] || STAT.miss;
+  const why = a.r ? `<span class="why${a.s==="check"?" chk":""}">${esc(a.r)}</span>` : "";
+  const num = a.n!=null ? `<span class="num">${esc(a.n)}.</span> ` : "";
+  const ser = !showSeries ? "" : (a.g && a.g.includes(a.c) ? a.g : a.c + (a.g && !/principale/i.test(a.g) ? " · " + a.g : ""));
+  const sub = [ser, a.y].filter(Boolean).join(" · ");
+  return `<article class="card ${st.card} t-${CLS[a.c]}" data-id="${esc(a.id)}">
+    <span class="badge ${st.cls}">${st.label}</span>
+    <div class="cover"><div class="tile" aria-hidden="true"><span class="ser">${showSeries?esc(a.c):""}</span><span class="n">${a.n!=null?esc(a.n):"HS"}</span><span class="tt">${esc(a.t)}</span></div><img alt="" loading="lazy" decoding="async"></div>
+    <div class="meta">${num}<span class="ttl">${esc(a.t)}</span> ${stars(a.p)}<span class="sub">${esc(sub)}${a.na?` · ${esc(a.na)}`:""}</span>${why}</div>
+  </article>`;
+}
+
+/* Couvertures : on essaie les sources une par une, puis la vignette reste en place */
+function sources(a){
+  const out = Array.isArray(a.cv) ? a.cv.slice() : (a.cv ? [a.cv] : []);
+  if(a.i){
+    const ol = `https://covers.openlibrary.org/b/isbn/${a.i}-M.jpg?default=false`;
+    if(!out.includes(ol)) out.push(ol);
+  }
+  return out;
+}
+const coverIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+  for(const e of es) if(e.isIntersecting){ coverIO.unobserve(e.target); loadCover(e.target); }
+},{rootMargin:"300px"}) : null;
+function loadCover(el){
+  const a = BYID[el.dataset.id]; const img = el.querySelector("img"); if(!a||!img) return;
+  const src = sources(a); let k = 0;
+  const next = () => { if(k < src.length){ img.src = src[k++]; } };
+  img.onerror = next;
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    // rejette les images vides ou les vignettes « pas de couverture »
+    // 200×255 : vignette « image non disponible » renvoyée par certains serveurs
+    if(w < 40 || h < 40 || h < w || (w === 200 && h === 255)) { next(); return; }
+    img.classList.add("ld"); el.querySelector(".cover").classList.add("hasimg");
+  };
+  next();
+}
+const BYID = Object.fromEntries(ALBUMS.map(a=>[a.id,a]));
+
+function sayVerdict(found, toks){
+  if(!toks.length){ say.className="say"; say.innerHTML=""; return; }
+  const n = found.length, has = found.filter(a=>a.s==="ok").length, swp = found.filter(a=>a.s==="swap").length,
+        chk = found.filter(a=>a.s==="check").length, miss = found.filter(a=>a.s==="miss").length;
+  let cls="mix", big="", txt="";
+  if(n===0){ cls="none"; big="Aucun album trouvé"; txt="Essaie avec un autre mot du titre, ou le numéro du tome."; }
+  else if(n===1){
+    const a = found[0];
+    if(a.s==="ok"){ cls="yes"; big="Je l'ai déjà, pas besoin"; txt=`${a.c}${a.n!=null?" n°"+a.n:""} : ${a.t}.`; }
+    else if(a.s==="swap"){ cls="no"; big="Je l'ai, mais j'en cherche un meilleur"; txt=`${a.t}. ${a.r||"À remplacer"}.`; }
+    else if(a.s==="check"){ cls="mix"; big="Demande-moi avant"; txt=`${a.t}. ${a.r||"Je dois vérifier mon exemplaire"}`; }
+    else { cls="no"; big="Il me manque, tu peux le prendre !"; txt=`${a.c}${a.n!=null?" n°"+a.n:""} : ${a.t}.`; }
+  } else {
+    big = `${n} albums trouvés`;
+    const parts = [];
+    if(has) parts.push(`${has} que j'ai`); if(miss) parts.push(`${miss} qui me manque${miss>1?"nt":""}`);
+    if(swp) parts.push(`${swp} à remplacer`); if(chk) parts.push(`${chk} à vérifier`);
+    txt = parts.join(", ") + ". Précise le titre pour affiner.";
+    cls = has===n ? "yes" : (miss===n ? "no" : "mix");
+  }
+  say.className = "say on " + cls;
+  say.innerHTML = `<b class="big">${esc(big)}</b>${esc(txt)}`;
+}
+
+function progress(){
+  $("progress").innerHTML = COLS.map(c => {
+    const main = ALBUMS.filter(a=>a.c===c && a.p===3);
+    const got = main.filter(a=>a.s==="ok"||a.s==="swap").length;
+    const all = ALBUMS.filter(a=>a.c===c), gotAll = all.filter(a=>a.s==="ok"||a.s==="swap").length;
+    const pct = main.length ? Math.round(got/main.length*100) : 0;
+    const color = c==="Tintin"?"var(--tintin)":c==="Astérix"?"var(--asterix)":"var(--lucky)";
+    return `<div class="meter"><div class="lab"><span>${esc(c)}</span><span>${got} / ${main.length}<span class="long"> indispensables</span></span></div>
+      <div class="bar" role="img" aria-label="${pct} %"><i style="width:${pct}%;background:${color}"></i></div>
+      <small>${gotAll} / ${all.length} en comptant les bonus</small></div>`;
+  }).join("");
+}
+
+function render(){
+  const toks = norm(state.q).split(" ").filter(Boolean);
+  const found = ALBUMS.filter(a => matchQuery(a,toks) && matchFilters(a));
+  clearBtn.classList.toggle("on", !!state.q);
+  document.body.classList.toggle("searching", toks.length>0);
+  sayVerdict(ALBUMS.filter(a=>matchQuery(a,toks) && (state.col==="all"||a.c===state.col)), toks);
+
+  if(!found.length){ list.innerHTML = `<p class="empty">Rien à afficher avec ces filtres.</p>`; return; }
+  if(toks.length){
+    list.innerHTML = `<section class="shelf"><div class="grid">${found.map(a=>card(a,true)).join("")}</div></section>`;
+  } else {
+    list.innerHTML = COLS.filter(c => found.some(a=>a.c===c)).map(c => {
+      const inCol = found.filter(a=>a.c===c);
+      const groups = (GROUP_ORDER[c]||[]).concat([...new Set(inCol.map(a=>a.g))].filter(g=>!(GROUP_ORDER[c]||[]).includes(g)));
+      return `<section class="shelf c-${CLS[c]}"><h2><span class="nm">${esc(c)}</span> <span class="tag">${inCol.length} album${inCol.length>1?"s":""}</span></h2>` +
+        groups.map(g => {
+          const items = inCol.filter(a=>a.g===g); if(!items.length) return "";
+          const own = items.filter(a=>a.s==="ok"||a.s==="swap").length;
+          return `<div class="group"><h3>${esc(g)} <small>${own} / ${items.length}</small></h3><div class="grid">${items.map(a=>card(a,false)).join("")}</div></div>`;
+        }).join("") + `</section>`;
+    }).join("");
+  }
+  for(const el of list.querySelectorAll(".card")){ coverIO ? coverIO.observe(el) : loadCover(el); }
+}
+
+function save(){ try{ sessionStorage.setItem("bdseb", JSON.stringify({col:state.col, stat:state.stat})); }catch(e){} }
+
+fCol.addEventListener("click", e => { const b = e.target.closest("[data-col]"); if(!b) return; state.col = b.dataset.col; chips(); save(); render(); });
+fStat.addEventListener("click", e => { const b = e.target.closest("[data-stat]"); if(!b) return; state.stat = b.dataset.stat; chips(); save(); render(); });
+const bar = document.querySelector(".searchbar");
+let t; q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
+  state.q = q.value; render();
+  // garde la réponse visible juste sous la bulle de recherche
+  if(window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
+}, 60); });
+q.addEventListener("keydown", e => { if(e.key==="Escape"){ q.value=""; state.q=""; render(); } if(e.key==="Enter") q.blur(); });
+clearBtn.addEventListener("click", e => { e.preventDefault(); q.value=""; state.q=""; render(); q.focus(); });
+
+$("maj").textContent = MAJ;
+chips(); progress(); render();
+}
+</script>
+</body>
+</html>
