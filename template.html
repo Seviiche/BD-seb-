@@ -141,7 +141,19 @@ footer p{margin:4px 0}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){.cover img{transition:none}}
 @media(max-width:420px){.top h1{font-size:32px}.bubble input{font-size:17px}}
+.err{max-width:1240px;margin:10px auto;padding:10px 14px;border:3px solid #c00;border-radius:12px;background:#fff0f0;color:#600;font-size:14px;white-space:pre-wrap}
 </style>
+<script>
+window.__bdErr = function(where, e){
+  try{
+    var box = document.getElementById("err");
+    if(!box){ box = document.createElement("div"); box.id = "err"; box.className = "err"; (document.body || document.documentElement).insertBefore(box, (document.body||document.documentElement).firstChild); }
+    var msg = (e && (e.message || e)) + (e && e.stack ? "\n" + String(e.stack).split("\n").slice(0,2).join("\n") : "");
+    box.textContent += "Erreur d'affichage (" + where + ") : " + msg + "\n" + navigator.userAgent + "\n";
+  }catch(_){}
+};
+window.addEventListener("error", function(ev){ window.__bdErr("chargement", ev.error || (ev.message + " ligne " + ev.lineno)); });
+</script>
 </head>
 <body>
 
@@ -354,7 +366,9 @@ q.addEventListener("keydown", e => { if(e.key==="Escape"){ q.value=""; state.q="
 clearBtn.addEventListener("click", e => { e.preventDefault(); q.value=""; state.q=""; render(); q.focus(); });
 
 $("maj").textContent = MAJ;
-chips(); progress(); render();
+for(const [name, step] of [["filtres", chips], ["progression", progress], ["liste", render]]){
+  try{ step(); }catch(e){ window.__bdErr(name, e); }
+}
 }
 </script>
 </body>
