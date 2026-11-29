@@ -85,8 +85,8 @@
    "https://covers.openlibrary.org/b/isbn/9782203001039-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "check",
-  "r": "Je l'ai dans une autre édition : laquelle ?"
+  "s": "ok",
+  "r": null
  },
  {
   "id": "tintin-05",
@@ -242,8 +242,8 @@
    "https://covers.openlibrary.org/b/isbn/9782203001107-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "tintin-12",
@@ -602,8 +602,8 @@
    "https://covers.openlibrary.org/b/isbn/9782203001220-M.jpg?default=false"
   ],
   "p": 2,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "tintin-film-08",
@@ -796,8 +796,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101333-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-02",
@@ -915,8 +915,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101388-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-07",
@@ -1058,8 +1058,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101449-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-13",
@@ -1107,8 +1107,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101463-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-15",
@@ -1154,8 +1154,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101487-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-17",
@@ -1249,8 +1249,8 @@
    "https://covers.openlibrary.org/b/isbn/9782012101524-M.jpg?default=false"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "asterix-21",
@@ -3156,8 +3156,8 @@
    "https://images.centprod.com/3025598965903/ebVx1_maxtdAFC7mWltAEKpFS1yLMbhYveU_HXbE8fbMJGPDcjZJAQ-cover-medium.jpg"
   ],
   "p": 3,
-  "s": "ok",
-  "r": null
+  "s": "swap",
+  "r": "Je l'ai en mauvais état, j'en cherche un en bon état"
  },
  {
   "id": "ll-lc-14",
@@ -4793,7 +4793,7 @@
   "i": null,
   "cv": [],
   "p": 1,
-  "s": "miss",
+  "s": "ok",
   "r": null
  },
  {
