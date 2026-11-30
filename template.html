@@ -136,6 +136,37 @@ main{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 40px}
 .card.swap .cover{box-shadow:0 0 0 3px var(--swap)}
 
 .empty{padding:30px 0;color:var(--mute)}
+/* Ma liste : sélection d'albums à chercher (Vinted, brocante…) */
+.card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card:focus-visible{outline:3px solid var(--tintin);outline-offset:4px;border-radius:6px}
+.pick{position:absolute;top:-8px;left:-6px;z-index:2;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1;box-shadow:2px 2px 0 var(--ink)}
+.card.sel .pick{background:var(--tintin);border-color:var(--ink);color:#fff}
+.card.sel .cover{outline:4px solid var(--tintin);outline-offset:2px}
+.panier{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(340px,88vw);background:#fff;border-left:3px solid var(--ink);box-shadow:-6px 0 0 rgba(0,0,0,.08);display:flex;flex-direction:column;padding:16px 16px calc(14px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .22s ease}
+.panier.open{transform:none}
+.panier .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panier h2{font-size:28px;margin:0}
+.panier .close{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:24px;line-height:1;cursor:pointer}
+.psum{margin:6px 0 10px;font-weight:800;font-size:17px}
+.psum small{display:block;font-weight:400;color:var(--mute);font-size:13.5px}
+.plist{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;border-top:2px solid var(--ink)}
+.plist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e3e3e3;font-weight:600;line-height:1.25}
+.plist li span{flex:1}
+.plist li button{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #bbb;background:#fff;font-size:18px;line-height:1;cursor:pointer;color:var(--mute)}
+.pempty{color:var(--mute);margin:12px 0}
+.pact{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+.sbtn{flex:1 1 auto;min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;font-weight:800;font-size:15px;background:var(--want);cursor:pointer}
+.sbtn.sec{background:#fff}
+.sbtn.warn{background:#c62828;border-color:#c62828;color:#fff}
+.listbtn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:48px;padding:12px 8px;border:3px solid var(--ink);border-right:0;border-radius:14px 0 0 14px;background:var(--want);box-shadow:-3px 3px 0 var(--ink);cursor:pointer}
+.listbtn b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px}
+.listbtn.empty b{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.listbtn.hidden{display:none}
+@media(min-width:1100px){
+  body.dock{padding-right:340px}
+  body.dock .searchbar{right:340px}
+}
+@media(prefers-reduced-motion:reduce){.panier{transition:none}}
 footer{max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 40px;color:var(--mute);font-size:14px;border-top:2px solid var(--ink)}
 footer p{margin:4px 0}
 .hide{display:none!important}
@@ -159,7 +190,7 @@ window.addEventListener("error", function(ev){ window.__bdErr("chargement", ev.e
 
 <header class="top">
   <h1>Le projet <span class="bd">BD</span> de Seb</h1>
-  <p>Je complète mes collections Tintin, Astérix et Lucky Luke, en albums simples uniquement. Tape quelques lettres d'un titre : en couleur, il me manque ; grisé, je l'ai déjà.</p>
+  <p>Je complète mes collections Tintin, Astérix et Lucky Luke, en albums simples uniquement. Tape quelques lettres d'un titre : en couleur, il me manque ; grisé, je l'ai déjà. Touche un album pour l'ajouter à ta liste de recherche.</p>
   <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
 </header>
 
@@ -198,6 +229,18 @@ window.addEventListener("error", function(ev){ window.__bdErr("chargement", ev.e
   <p>Liste mise à jour le <span id="maj"></span>.</p>
 </footer>
 
+<button type="button" class="listbtn empty" id="listbtn" aria-controls="panier" aria-expanded="false" aria-label="Ouvrir ma liste" title="Ma liste"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><circle cx="3.5" cy="6" r="1.8"/><circle cx="3.5" cy="12" r="1.8"/><circle cx="3.5" cy="18" r="1.8"/></svg><b id="listn">0</b></button>
+<aside class="panier" id="panier" aria-label="Ma liste" aria-hidden="true">
+  <div class="ph"><h2>Ma liste</h2><button type="button" class="close" id="pclose" aria-label="Fermer ma liste">×</button></div>
+  <p class="psum" id="psum"></p>
+  <ul class="plist" id="plist"></ul>
+  <p class="pempty" id="pempty">Touche une couverture pour l'ajouter ici.</p>
+  <div class="pact">
+    <button type="button" class="sbtn" id="selcopy">Copier la liste</button>
+    <button type="button" class="sbtn sec" id="selreset">Réinitialiser</button>
+  </div>
+</aside>
+
 <script>
 {
 const ALBUMS = __DATA__;
@@ -212,7 +255,10 @@ const STAT = {
   check:{label:"À vérifier",cls:"b-check",card:"check"},
   miss:{label:"Il me manque",cls:"b-miss",card:"miss"}
 };
-const STAT_FILTERS = [["all","Tout"],["miss","Il me manque"],["swap","À remplacer"],["check","À vérifier"],["ok","Je l'ai"],["p3","★★★ seulement"]];
+const STAT_FILTERS = [["all","Tout"],["miss","Il me manque"],["swap","À remplacer"],["check","À vérifier"],["ok","Je l'ai"],["p3","★★★ seulement"],["sel","Ma liste"]];
+const PRIX_BD = 4; // prix moyen estimé d'un album d'occasion, en euros
+let sel = new Set();
+try{ sel = new Set(JSON.parse(localStorage.getItem("bdseb-liste") || "[]")); }catch(e){}
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
@@ -243,6 +289,7 @@ function matchQuery(a, toks){
 function matchFilters(a){
   if(state.col!=="all" && a.c!==state.col) return false;
   if(state.stat==="p3") return a.p===3;
+  if(state.stat==="sel") return sel.has(a.id);
   if(state.stat!=="all" && a.s!==state.stat) return false;
   return true;
 }
@@ -255,7 +302,9 @@ function card(a, showSeries){
   const num = a.n!=null ? `<span class="num">${esc(a.n)}.</span> ` : "";
   const ser = !showSeries ? "" : (a.g && a.g.includes(a.c) ? a.g : a.c + (a.g && !/principale/i.test(a.g) ? " · " + a.g : ""));
   const sub = [ser, a.y].filter(Boolean).join(" · ");
-  return `<article class="card ${st.card} t-${CLS[a.c]}" data-id="${esc(a.id)}">
+  const on = sel.has(a.id);
+  return `<article class="card ${st.card} t-${CLS[a.c]}${on?" sel":""}" data-id="${esc(a.id)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(a.t)} : ${on?"retirer de":"ajouter à"} ma liste">
+    <span class="pick" aria-hidden="true">${on?"✓":"+"}</span>
     <span class="badge ${st.cls}">${st.label}</span>
     <div class="cover"><div class="tile" aria-hidden="true"><span class="ser">${showSeries?esc(a.c):""}</span><span class="n">${a.n!=null?esc(a.n):"HS"}</span><span class="tt">${esc(a.t)}</span></div><img alt="" loading="lazy" decoding="async"></div>
     <div class="meta">${num}<span class="ttl">${esc(a.t)}</span> ${stars(a.p)}<span class="sub">${esc(sub)}${a.na?` · ${esc(a.na)}`:""}</span>${why}</div>
@@ -354,6 +403,80 @@ function render(){
 
 function save(){ try{ sessionStorage.setItem("bdseb", JSON.stringify({col:state.col, stat:state.stat})); }catch(e){} }
 
+/* ---------- Ma liste ---------- */
+for(const id of [...sel]) if(!BYID[id]) sel.delete(id);
+const panier = $("panier"), plist = $("plist"), psum = $("psum"), pempty = $("pempty"),
+      listbtn = $("listbtn"), listn = $("listn"), selcopy = $("selcopy"), selreset = $("selreset");
+const wide = window.matchMedia("(min-width:1100px)");
+let panelOpen = false;
+function saveSel(){ try{ localStorage.setItem("bdseb-liste", JSON.stringify([...sel])); }catch(e){} }
+function chosen(){ return ALBUMS.filter(a => sel.has(a.id)); }
+function openPanel(v){
+  panelOpen = v;
+  panier.classList.toggle("open", v); panier.setAttribute("aria-hidden", String(!v));
+  listbtn.setAttribute("aria-expanded", String(v));
+  document.body.classList.toggle("dock", v && wide.matches);
+}
+function updatePanel(){
+  const items = chosen(), n = items.length;
+  listn.textContent = n;
+  listbtn.classList.toggle("empty", n === 0);
+  listbtn.classList.toggle("hidden", panelOpen);
+  listbtn.setAttribute("aria-label", `Ouvrir ma liste (${n} BD)`);
+  psum.innerHTML = n ? `${n} BD<small>Environ ${n * PRIX_BD} € à ${PRIX_BD} € l'album</small>` : "";
+  plist.innerHTML = items.map(a => `<li><span>${esc(a.t)}</span><button type="button" data-rm="${esc(a.id)}" aria-label="Retirer ${esc(a.t)}">×</button></li>`).join("");
+  pempty.style.display = n ? "none" : "";
+  selcopy.disabled = !n;
+}
+function toggleSel(id){
+  if(sel.has(id)) sel.delete(id); else sel.add(id);
+  saveSel();
+  if(state.stat === "sel"){ render(); }
+  else for(const el of list.querySelectorAll(`.card[data-id="${CSS.escape(id)}"]`)){
+    const on = sel.has(id), a = BYID[id];
+    el.classList.toggle("sel", on); el.setAttribute("aria-pressed", on);
+    el.setAttribute("aria-label", `${a.t} : ${on ? "retirer de" : "ajouter à"} ma liste`);
+    el.querySelector(".pick").textContent = on ? "✓" : "+";
+  }
+  updatePanel();
+}
+list.addEventListener("click", e => { const c = e.target.closest(".card"); if(c) toggleSel(c.dataset.id); });
+list.addEventListener("keydown", e => {
+  const c = e.target.closest(".card"); if(!c) return;
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleSel(c.dataset.id); }
+});
+plist.addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if(b) toggleSel(b.dataset.rm); });
+listbtn.addEventListener("click", () => { openPanel(true); updatePanel(); });
+$("pclose").addEventListener("click", () => { openPanel(false); updatePanel(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && panelOpen){ openPanel(false); updatePanel(); } });
+wide.addEventListener && wide.addEventListener("change", () => { openPanel(panelOpen); updatePanel(); });
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }catch(e){}
+  try{
+    const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+selcopy.addEventListener("click", async () => {
+  const txt = chosen().map(a => "- " + a.t).join("\n");
+  const ok = await copyText(txt);
+  selcopy.textContent = ok ? "Copié !" : "Copie impossible";
+  setTimeout(() => { selcopy.textContent = "Copier la liste"; }, 2000);
+});
+let resetT = null;
+selreset.addEventListener("click", () => {
+  if(!selreset.classList.contains("warn")){
+    selreset.classList.add("warn"); selreset.textContent = "Tout effacer ?";
+    resetT = setTimeout(() => { selreset.classList.remove("warn"); selreset.textContent = "Réinitialiser"; }, 4000);
+    return;
+  }
+  clearTimeout(resetT); selreset.classList.remove("warn"); selreset.textContent = "Réinitialiser";
+  sel.clear(); saveSel();
+  if(state.stat === "sel"){ state.stat = "all"; chips(); save(); }
+  render(); updatePanel();
+});
+
 fCol.addEventListener("click", e => { const b = e.target.closest("[data-col]"); if(!b) return; state.col = b.dataset.col; chips(); save(); render(); });
 fStat.addEventListener("click", e => { const b = e.target.closest("[data-stat]"); if(!b) return; state.stat = b.dataset.stat; chips(); save(); render(); });
 const bar = document.querySelector(".searchbar");
@@ -366,7 +489,7 @@ q.addEventListener("keydown", e => { if(e.key==="Escape"){ q.value=""; state.q="
 clearBtn.addEventListener("click", e => { e.preventDefault(); q.value=""; state.q=""; render(); q.focus(); });
 
 $("maj").textContent = MAJ;
-for(const [name, step] of [["filtres", chips], ["progression", progress], ["liste", render]]){
+for(const [name, step] of [["filtres", chips], ["progression", progress], ["liste", render], ["ma liste", updatePanel]]){
   try{ step(); }catch(e){ window.__bdErr(name, e); }
 }
 }
